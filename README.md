@@ -87,6 +87,7 @@ MediumBlogGenerator/
     │   ├── schemas.py            # Pydantic models
     │   ├── state.py              # Shared graph state
     │   ├── api/
+    │   │   ├── auth.py           # Login check
     │   │   ├── routes.py         # HTTP endpoints
     │   │   ├── schemas.py        # Request model
     │   │   ├── serialization.py  # SSE and stream helpers
@@ -188,6 +189,8 @@ MediumBlogGenerator/
 | GET | `/api/runs/{run_id}/download` | Download the finished article |
 | GET | `/api/health` | Check that the server is up |
 
+**`api/auth.py`** protects the app with HTTP Basic authentication. Every request needs the username and password from `APP_USERNAME` and `APP_PASSWORD`, except `/api/health`. The app won't start if either is missing.
+
 **`api/streaming.py`** contains `WorkflowStreamer`. It runs the graph with `stream_mode="updates"` and `subgraphs=True`, then converts each node update into a browser event.
 
 **`api/serialization.py`** converts Pydantic objects to JSON and formats SSE messages.
@@ -245,6 +248,8 @@ MediumBlogGenerator/
    OPENAI_API_KEY=your-openai-key
    TAVILY_API_KEY=your-tavily-key
    DATABASE_URL=postgresql://user:password@host:5432/database
+   APP_USERNAME=choose-a-username
+   APP_PASSWORD=choose-a-long-random-password
    ```
 
 3. Start the server:
@@ -253,7 +258,7 @@ MediumBlogGenerator/
    uv run uvicorn app:app --reload
    ```
 
-4. Open <http://127.0.0.1:8000>.
+4. Open <http://127.0.0.1:8000> and sign in with your username and password.
 
 Use `uv run` so that the project's own environment is used. A `uvicorn` installed elsewhere, such as in Anaconda, may fail with `ModuleNotFoundError`.
 
@@ -266,7 +271,7 @@ Use `uv run` so that the project's own environment is used. A `uvicorn` installe
 - **Database required at startup.** The app connects to PostgreSQL when it is imported.
 - **No history screen.** Run state is saved, but the app has no way to list or resume earlier runs.
 - **Local file storage.** Articles are saved on the server's disk.
-- **No authentication.** Anyone who can reach the server can start runs and use your API credits.
+- **Basic authentication only.** There is one shared login, with no rate limiting or sign-out. Use it only over HTTPS when deployed.
 - **No automated tests.**
 
 ## Ideas for next steps
