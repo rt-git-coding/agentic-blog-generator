@@ -1,0 +1,20 @@
+services:
+  blog-generator:
+    build: .
+    image: blog-generator
+    ports:
+      # <port on your computer>:<port inside the container>
+      # Open http://localhost:8000, or set APP_PORT to use another port.
+      # 127.0.0.1 limits access to this computer.
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    env_file:
+      - .env          # secrets are read at run time, not built into the image
+    environment:
+      PORT: "8000"
+    volumes:
+      # Keeps generated articles when the container is recreated
+      - blog-outputs:/app/src/outputs
+    restart: unless-stopped
+
+volumes:
+  blog-outputs:

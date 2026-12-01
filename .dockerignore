@@ -1,0 +1,19 @@
+# Send only what the image needs. This also keeps secrets out of the image.
+*
+
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+!app.py
+!src/
+
+# Exclusions inside the allowed folders
+**/__pycache__
+**/*.py[oc]
+**/.env
+**/.env.*
+**/*.env
+**/*.log
+src/outputs
+src/images
