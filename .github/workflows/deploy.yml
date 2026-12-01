@@ -1,0 +1,77 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # Temporary database, used only during this job
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check that uv.lock is up to date
+        run: |
+          pipx install uv==0.13.10
+          uv lock --check
+
+      - name: Build the Docker image
+        run: docker build -t blog-generator .
+
+      - name: Start the app with placeholder credentials
+        run: |
+          docker run -d --name app --network host \
+            -e OPENAI_API_KEY=ci-placeholder \
+            -e TAVILY_API_KEY=ci-placeholder \
+            -e APP_USERNAME=ci \
+            -e APP_PASSWORD=ci-password \
+            -e DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable" \
+            blog-generator
+
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors \
+            http://127.0.0.1:8000/api/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/)" = "401"
+          curl --fail --silent --show-error -o /dev/null -u ci:ci-password http://127.0.0.1:8000/
+
+      - name: Show app logs
+        if: always()
+        run: docker logs app || true
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: render-deploy
+
+    steps:
+      - name: Trigger the Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::The RENDER_DEPLOY_HOOK_URL secret is not set."
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK&ref=$GITHUB_SHA"

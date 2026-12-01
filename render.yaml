@@ -2,10 +2,11 @@
 services:
   - type: web
     name: agentic-blog-generator
-    runtime: python
-    buildCommand: uv sync --frozen
-    startCommand: uv run uvicorn app:app --host 0.0.0.0 --port $PORT
+    runtime: docker
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
+    # GitHub Actions triggers deploys after the build and tests pass
+    autoDeployTrigger: "off"
     envVars:
       - key: OPENAI_API_KEY
         sync: false
