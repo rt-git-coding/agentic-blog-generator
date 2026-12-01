@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import List
 
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -23,16 +24,26 @@ Rules:
 - Keep snippets short.
 - Deduplicate by URL.
 """
+
+
+async def _search_all(queries: List[str], max_results: int) -> List[dict]:
+    """Run all searches concurrently and combine the results in query order."""
+
+    results = await asyncio.gather(
+        *(_tavily_search(q, max_results=max_results) for q in queries)
+    )
+
+    return [item for query_results in results for item in query_results]
+
+
 def research_node(state: State) -> dict:
 
     # take the first 10 queries from state
     queries = (state.get("queries", []) or [])
     max_results = 6
 
-    raw_results: List[dict] = []
-
-    for q in queries:
-        raw_results.extend(_tavily_search(q, max_results=max_results))
+    # The graph runs synchronously, so start an event loop for the searches.
+    raw_results = asyncio.run(_search_all(queries, max_results))
 
     if not raw_results:
         return {"evidence": []}
