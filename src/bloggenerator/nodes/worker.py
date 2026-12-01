@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from langchain_core.messages import SystemMessage, HumanMessage
 from langgraph.types import Send
-from mediumbloggenerator.schemas import Task, Plan, EvidenceItem
-from mediumbloggenerator.state import State
-from mediumbloggenerator.llm import llm
+from bloggenerator.schemas import Task, Plan, EvidenceItem
+from bloggenerator.state import State
+from bloggenerator.llm import llm
 
 WORKER_SYSTEM = """You are a senior technical writer and developer advocate.
 Write ONE section of a technical blog post in Markdown.

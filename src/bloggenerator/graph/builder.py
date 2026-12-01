@@ -2,15 +2,15 @@
 
 from langgraph.graph import StateGraph, START, END
 
-# from mediumbloggenerator.graph.reducer import reducer_subgraph
-from mediumbloggenerator.nodes.orchestrator import orchestrator_node
-from mediumbloggenerator.nodes.researcher import research_node
-from mediumbloggenerator.nodes.worker import fanout, worker_node
-from mediumbloggenerator.nodes.reducer import merge_content
-from mediumbloggenerator.checkpointer.checkpointer import checkpointer
-from mediumbloggenerator.nodes.router import router_node, route_next
+# from bloggenerator.graph.reducer import reducer_subgraph
+from bloggenerator.nodes.orchestrator import orchestrator_node
+from bloggenerator.nodes.researcher import research_node
+from bloggenerator.nodes.worker import fanout, worker_node
+from bloggenerator.nodes.reducer import merge_content
+from bloggenerator.checkpointer.checkpointer import checkpointer
+from bloggenerator.nodes.router import router_node, route_next
 # from agentwriter.nodes.worker import fanout, worker_node
-from mediumbloggenerator.state import State
+from bloggenerator.state import State
 import os
 from dotenv import load_dotenv
 
@@ -70,7 +70,7 @@ app = g.compile(checkpointer=checkpointer)  # Pass the checkpointer to the graph
 # from langgraph.graph import StateGraph, START, END
 
 # from app import llm
-# from mediumbloggenerator.router.router import RouterDecision, Router
+# from bloggenerator.router.router import RouterDecision, Router
 
 
 

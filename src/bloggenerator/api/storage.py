@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mediumbloggenerator.api.settings import OUTPUTS_DIR
+from bloggenerator.api.settings import OUTPUTS_DIR
 
 
 def save_final_markdown(

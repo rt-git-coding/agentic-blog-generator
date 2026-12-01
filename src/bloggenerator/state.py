@@ -5,7 +5,7 @@ from __future__ import annotations
 import operator
 from typing import TypedDict, List, Optional, Annotated
 
-from mediumbloggenerator.schemas import EvidenceItem, Plan
+from bloggenerator.schemas import EvidenceItem, Plan
 
 
 class State(TypedDict):

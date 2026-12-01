@@ -6,10 +6,10 @@ from pathlib import Path
 
 from langchain_core.messages import SystemMessage, HumanMessage
 
-from mediumbloggenerator.llm import llm
-from mediumbloggenerator.schemas import GlobalImagePlan
-from mediumbloggenerator.state import State
-from mediumbloggenerator.services.images import _gemini_generate_image_bytes
+from bloggenerator.llm import llm
+from bloggenerator.schemas import GlobalImagePlan
+from bloggenerator.state import State
+from bloggenerator.services.images import _gemini_generate_image_bytes
 
 DECIDE_IMAGES_SYSTEM = """You are an expert technical editor.
 Decide if images/diagrams are needed for THIS blog.

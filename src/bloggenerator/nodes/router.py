@@ -1,9 +1,9 @@
-from mediumbloggenerator.state import State
+from bloggenerator.state import State
 from pydantic import BaseModel, Field
 from typing import List, Literal
 from langchain.messages import HumanMessage, SystemMessage
 
-from mediumbloggenerator.llm import llm
+from bloggenerator.llm import llm
 
 # from app import llm
 

@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from langchain_core.messages import SystemMessage, HumanMessage
 
-from mediumbloggenerator.llm import llm
-from mediumbloggenerator.state import State
-from mediumbloggenerator.schemas import Plan
+from bloggenerator.llm import llm
+from bloggenerator.state import State
+from bloggenerator.schemas import Plan
 
 ORCH_SYSTEM = """You are a senior technical writer and developer advocate.
 Your job is to produce a highly actionable outline for a technical blog post.

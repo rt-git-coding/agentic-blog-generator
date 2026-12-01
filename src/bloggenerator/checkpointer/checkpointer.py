@@ -3,7 +3,7 @@ import psycopg
 from psycopg.rows import dict_row
 from langgraph.checkpoint.postgres import PostgresSaver
 
-from mediumbloggenerator.config import get_database_url
+from bloggenerator.config import get_database_url
 
 
 DATABASE_URL = get_database_url()

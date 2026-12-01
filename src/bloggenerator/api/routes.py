@@ -9,10 +9,10 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 
-from mediumbloggenerator.api.schemas import AgentRunRequest
-from mediumbloggenerator.api.settings import OUTPUTS_DIR, TEMPLATES_DIR
-from mediumbloggenerator.api.streaming import stream_workflow
-# from mediumbloggenerator.checkpointer.checkpointer import PostgresDBCheckpointer
+from bloggenerator.api.schemas import AgentRunRequest
+from bloggenerator.api.settings import OUTPUTS_DIR, TEMPLATES_DIR
+from bloggenerator.api.streaming import stream_workflow
+# from bloggenerator.checkpointer.checkpointer import PostgresDBCheckpointer
 from dotenv import load_dotenv
 
 load_dotenv()  # Load environment variables from .env file

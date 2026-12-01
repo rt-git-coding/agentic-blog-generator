@@ -7,10 +7,10 @@ from typing import List
 
 from langchain_core.messages import SystemMessage, HumanMessage
 
-from mediumbloggenerator.llm import llm
-from mediumbloggenerator.schemas import EvidencePack
-from mediumbloggenerator.services.search import _tavily_search
-from mediumbloggenerator.state import State
+from bloggenerator.llm import llm
+from bloggenerator.schemas import EvidencePack
+from bloggenerator.services.search import _tavily_search
+from bloggenerator.state import State
 
 RESEARCH_SYSTEM = """You are a research synthesizer for technical writing.
 

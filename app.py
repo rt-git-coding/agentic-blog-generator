@@ -6,9 +6,9 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 import uvicorn
 
-from mediumbloggenerator.api.auth import BasicAuthMiddleware, get_credentials
-from mediumbloggenerator.api.routes import router
-from mediumbloggenerator.api.settings import IMAGES_DIR, STATIC_DIR
+from bloggenerator.api.auth import BasicAuthMiddleware, get_credentials
+from bloggenerator.api.routes import router
+from bloggenerator.api.settings import IMAGES_DIR, STATIC_DIR
 
 
 # ---------------------------------------------------------

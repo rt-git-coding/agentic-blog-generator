@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import Any, Generator
 
-from mediumbloggenerator.graph.builder import app as workflow
-from mediumbloggenerator.api.serialization import (
+from bloggenerator.graph.builder import app as workflow
+from bloggenerator.api.serialization import (
     create_sse_event,
     get_plan_task_map,
     make_serializable,
     normalize_stream_chunk,
 )
-from mediumbloggenerator.api.settings import logger
-from mediumbloggenerator.api.storage import save_final_markdown
+from bloggenerator.api.settings import logger
+from bloggenerator.api.storage import save_final_markdown
 
 
 class WorkflowStreamer:

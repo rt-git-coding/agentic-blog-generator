@@ -1,4 +1,4 @@
-# Medium Blog Generator: A Technical Writing Agent with LangGraph and FastAPI
+# Blog Generator: A Technical Writing Agent with LangGraph and FastAPI
 
 Writing a good technical article takes more than one prompt. You have to decide whether the topic needs fresh information, collect sources, plan an outline, write each section and put it all together.
 
@@ -9,7 +9,7 @@ This project turns those steps into an agent workflow. You type a topic into a w
 ## What it does
 
 1. **Understands the request.** A router decides whether the topic is evergreen or needs web research.
-2. **Researches** with Tavily, when needed, and builds a deduplicated list of sources.
+2. **Researches** with Tavily through the Model Context Protocol (MCP), when needed, running the searches concurrently and building a deduplicated list of sources.
 3. **Plans** the article: title, audience, tone and a set of sections, each with a goal, bullet points and a target word count.
 4. **Writes the sections in parallel**, one worker per section.
 5. **Assembles** the sections in order into one Markdown document.
@@ -21,7 +21,7 @@ This project turns those steps into an agent workflow. You type a topic into a w
 |---|---|
 | Workflow | LangGraph |
 | Language model | OpenAI `gpt-4o`, through LangChain |
-| Web search | Tavily |
+| Web search | Tavily's remote MCP server, through the MCP Python SDK |
 | Structured output | Pydantic |
 | Backend | FastAPI and Uvicorn |
 | Live updates | Server-Sent Events (SSE) |
@@ -41,7 +41,8 @@ flowchart LR
     API --> STREAM[WorkflowStreamer]
     STREAM --> GRAPH[LangGraph workflow]
     GRAPH --> LLM[OpenAI gpt-4o]
-    GRAPH --> SEARCH[Tavily search]
+    GRAPH --> MCP[MCP client]
+    MCP -- "Streamable HTTP" --> SEARCH[Tavily MCP server]
     GRAPH --> DB[(PostgreSQL checkpoints)]
     STREAM --> FILES[outputs/run_id/blog.md]
     STREAM -- "SSE events" --> UI
@@ -79,7 +80,7 @@ MediumBlogGenerator/
 ├── .python-version               # Python version used by uv
 ├── .env                          # Secrets (create it yourself, never commit it)
 └── src/
-    ├── mediumbloggenerator/
+    ├── bloggenerator/
     │   ├── __init__.py
     │   ├── config.py             # Builds the database URL
     │   ├── llm.py                # Shared language model
@@ -105,7 +106,7 @@ MediumBlogGenerator/
     │   │   ├── worker.py         # Writes one section
     │   │   └── reducer.py        # Merges sections
     │   └── services/
-    │       ├── search.py         # Tavily wrapper
+    │       ├── search.py         # Tavily search over MCP
     │       └── images.py         # Gemini image generation
     ├── static/
     │   ├── css/style.css         # Styling
@@ -160,7 +161,7 @@ MediumBlogGenerator/
 
 `route_next()` then sends the run to `research` or straight to `orchestrator`. This file defines the `RouterDecision` model it uses.
 
-**`nodes/researcher.py`** runs each query (up to 6 results per query) and asks the model to turn the raw results into `EvidenceItem` objects, removing duplicate URLs.
+**`nodes/researcher.py`** runs all the queries concurrently with `asyncio.gather` (up to 6 results per query), keeping results in query order. It then asks the model to turn the raw results into `EvidenceItem` objects and removes duplicate URLs. The node itself is synchronous and starts an event loop with `asyncio.run`.
 
 **`nodes/orchestrator.py`** asks for a `Plan` of 5 to 9 sections. Each has a goal, 3 to 6 bullets, a target of 120 to 550 words and flags for research, citations and code. In `open_book` mode the plan becomes a news roundup.
 
@@ -170,7 +171,12 @@ MediumBlogGenerator/
 
 ### Services
 
-**`services/search.py`** calls Tavily and normalizes each result into a title, URL, snippet, date and source.
+**`services/search.py`** is an MCP client for Tavily's remote server (`https://mcp.tavily.com/mcp/`):
+
+- `_call_tavily_mcp()` connects over Streamable HTTP and calls the `tavily_search` tool with `search_depth` set to `advanced`. `TAVILY_API_KEY` is sent in the `Authorization` header, so it isn't part of the URL.
+- `_tavily_search()` is the async function the researcher uses. It normalizes each result into a title, URL, snippet, date and source. Date and source are empty when the response doesn't include them.
+
+Each query opens its own connection, with a 60-second timeout setting. No local MCP server or Node.js is needed.
 
 **`services/images.py`** generates an image with Gemini (`gemini-2.5-flash-image`). It is only used by the disabled image steps.
 
@@ -269,6 +275,7 @@ Use `uv run` so that the project's own environment is used. A `uvicorn` installe
 - **No images.** The image steps are disabled, although the interface still lists "Generate visuals". Enabling them requires `GOOGLE_API_KEY`, reconnecting the nodes in `builder.py` and checking that generated filenames and save paths are safe.
 - **Single database connection.** If the database drops the connection, runs may fail until the server restarts. A connection pool would be more resilient.
 - **Database required at startup.** The app connects to PostgreSQL when it is imported.
+- **Research is all or nothing.** If one search fails, the whole run fails. There is also no limit on how many searches run at once, so rate limits are possible.
 - **No history screen.** Run state is saved, but the app has no way to list or resume earlier runs.
 - **Local file storage.** Articles are saved on the server's disk.
 - **Basic authentication only.** There is one shared login, with no rate limiting or sign-out. Use it only over HTTPS when deployed.
@@ -278,6 +285,7 @@ Use `uv run` so that the project's own environment is used. A `uvicorn` installe
 
 - Re-enable image generation.
 - Use `psycopg-pool` for database connections.
+- Reuse one MCP session for all searches, with retries and a concurrency limit.
 - Add run history using the saved checkpoints.
 - Move the node prompts into `prompts.py`.
 - Add tests that use a fake language model.
